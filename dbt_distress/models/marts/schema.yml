@@ -18,12 +18,14 @@ models:
         description: Altman Z-Score classification
         tests:
           - accepted_values:
-              values: [safe, grey_zone, distress]
+              arguments:
+                values: [safe, grey_zone, distress]
       - name: composite_distress_level
         description: Simplified tier based on composite score
         tests:
           - accepted_values:
-              values: [low, medium, high]
+              arguments:
+                values: [low, medium, high]
 
   - name: mart_sector_stress
     description: Sector-level aggregation of distress signals for heatmap visuals.

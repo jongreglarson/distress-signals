@@ -12,7 +12,8 @@ Tables written:
 
 import os
 import json
-from datetime import datetime, date
+import tempfile
+from datetime import datetime, timezone
 
 import pandas as pd
 import yfinance as yf
@@ -40,15 +41,15 @@ TICKERS = [
     # Health Care
     "JNJ", "PFE", "MRK", "ABBV", "HUM",
     # Real Estate
-    "SPG", "VNO", "SLG", "MPW", "NYCB",
+    "SPG", "VNO", "SLG", "ARE", "KIM",
     # Utilities
     "EXC", "AES", "PCG", "NRG", "PG",
     # Materials
-    "FCX", "NEM", "AA", "CLF", "X",
+    "FCX", "NEM", "AA", "CLF", "NUE",
     # Technology
     "AAPL", "MSFT", "INTC", "IBM", "HPE",
     # Communication
-    "T", "VZ", "PARA", "DISCA", "DISH",
+    "T", "VZ", "NFLX", "WBD", "CHTR",
 ]
 
 PRICE_PERIOD = "2y"  # 2 years of daily prices
@@ -91,7 +92,7 @@ def _upsert_dataframe(conn, df: pd.DataFrame, table: str, merge_keys: list[str])
     cur.execute(f"CREATE TABLE IF NOT EXISTS {table} ({', '.join(f'{c} VARIANT' for c in cols)}, _loaded_at TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP())")
 
     # Write to a temp stage and copy
-    tmp = f"/tmp/{table}_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}.json"
+    tmp = os.path.join(tempfile.gettempdir(), f"{table}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}.json")
     df.to_json(tmp, orient="records", date_format="iso", lines=True)
 
     cur.execute(f"PUT file://{tmp} {stage} OVERWRITE=TRUE AUTO_COMPRESS=FALSE")
@@ -147,7 +148,7 @@ def fetch_info(ticker_obj, symbol: str) -> pd.DataFrame:
         "enterprise_value": info.get("enterpriseValue"),
         "employees": info.get("fullTimeEmployees"),
         "country": info.get("country"),
-        "fetched_at": datetime.utcnow().isoformat(),
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
     }
     return pd.DataFrame([row])
 
