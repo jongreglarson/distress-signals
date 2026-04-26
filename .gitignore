@@ -1,0 +1,26 @@
+# dbt artifacts
+dbt_distress/target/
+dbt_distress/dbt_packages/
+dbt_distress/logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Secrets
+.env
+set_env.ps1
+*.p8
+*.pem
+rsa_key.*
+
+# Editor
+.claude/
+.DS_Store
+
+# Data files
+*.csv
+ingestion/data/

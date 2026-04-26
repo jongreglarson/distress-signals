@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: mart_company_distress
+    description: >
+      Latest distress snapshot per company. Combines Altman Z-Score from quarterly
+      financials with price-based signals (drawdown, death cross, volatility) into
+      a 0–100 composite distress score. Primary Power BI table.
+    columns:
+      - name: ticker
+        description: Stock ticker symbol
+        tests: [unique, not_null]
+      - name: composite_distress_score
+        description: 0–100 score; higher = more financially stressed
+        tests:
+          - not_null
+      - name: distress_zone
+        description: Altman Z-Score classification
+        tests:
+          - accepted_values:
+              values: [safe, grey_zone, distress]
+      - name: composite_distress_level
+        description: Simplified tier based on composite score
+        tests:
+          - accepted_values:
+              values: [low, medium, high]
+
+  - name: mart_sector_stress
+    description: Sector-level aggregation of distress signals for heatmap visuals.
+    columns:
+      - name: sector
+        tests: [unique, not_null]
+
+  - name: mart_zscore_history
+    description: Z-Score trend per company per quarter for time series charts.
+    columns:
+      - name: ticker
+        tests: [not_null]
+      - name: period
+        tests: [not_null]

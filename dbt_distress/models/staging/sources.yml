@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: raw
+    database: DISTRESS
+    schema: RAW
+    description: Raw Yahoo Finance data loaded by ingestion/load_yahoo.py
+
+    tables:
+      - name: YAHOO_PRICES
+        description: Daily OHLCV prices per ticker
+        columns:
+          - name: ticker
+          - name: date
+          - name: close
+
+      - name: YAHOO_INCOME
+        description: Quarterly income statement data (long format, one row per ticker/period)
+
+      - name: YAHOO_BALANCE_SHEET
+        description: Quarterly balance sheet data
+
+      - name: YAHOO_CASH_FLOW
+        description: Quarterly cash flow data
+
+      - name: YAHOO_INFO
+        description: Company metadata — sector, industry, market cap
