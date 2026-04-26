@@ -17,6 +17,10 @@ from datetime import datetime, date
 import pandas as pd
 import yfinance as yf
 import snowflake.connector
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives.serialization import (
+    Encoding, NoEncryption, PrivateFormat, load_pem_private_key,
+)
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -51,10 +55,19 @@ PRICE_PERIOD = "2y"  # 2 years of daily prices
 
 
 def _snowflake_conn():
+    pem = os.environ["SNOWFLAKE_PRIVATE_KEY"].replace("\\n", "\n").encode()
+    passphrase_str = os.environ.get("SNOWFLAKE_PRIVATE_KEY_PASSPHRASE", "")
+    passphrase = passphrase_str.encode() if passphrase_str else None
+    private_key = load_pem_private_key(pem, password=passphrase, backend=default_backend())
+    private_key_der = private_key.private_bytes(
+        encoding=Encoding.DER,
+        format=PrivateFormat.PKCS8,
+        encryption_algorithm=NoEncryption(),
+    )
     return snowflake.connector.connect(
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         user=os.environ["SNOWFLAKE_USER"],
-        password=os.environ["SNOWFLAKE_PASSWORD"],
+        private_key=private_key_der,
         role=os.environ.get("SNOWFLAKE_ROLE", "TRANSFORM"),
         warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "COMPUTE_WH"),
         database=os.environ.get("SNOWFLAKE_DATABASE", "DISTRESS"),
